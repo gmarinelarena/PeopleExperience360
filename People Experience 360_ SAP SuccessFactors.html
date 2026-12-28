@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>People Experience 360: SAP SuccessFactors</title>
+  <meta name="claude:search" content="Dashboard ejecutivo del proyecto People Experience 360 en SAP SuccessFactors. Muestra indicadores, avance por módulo, cronograma, siguientes pasos y riesgos, con filtros y modo claro u oscuro.">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            sap: {
+              blue: '#0070F2',
+              indigo: '#4F46E5',
+              dark: '#0B1324',
+            },
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px 0 rgba(15, 23, 42, 0.04)',
+            card: '0 10px 30px -10px rgba(0, 112, 242, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    header.sticky { top: env(safe-area-inset-top, 0px); }
+    body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 50; background: #fff; }
+    .dark body::before { background: #0f172a; }
+    /* Custom subtle scrollbars & print optimization */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .print-break { break-inside: avoid; page-break-inside: avoid; }
+      .shadow-soft, .shadow-card { box-shadow: none !important; }
+      .border { border-color: #cbd5e1 !important; }
+      main { max-width: 100% !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white transition-colors duration-200">
+
+  <!-- Toast / Message Box (replaces alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none no-print"></div>
+
+  <!-- Top Executive Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold shadow-sm shrink-0">
+          360°
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">
+              People Experience 360
+            </h1>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800">
+              SAP SuccessFactors
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Estatus Ejecutivo · Diciembre 2026 · Go-Live proyectado: Abril 2027
+          </p>
+        </div>
+      </div>
+
+      <!-- Actions Bar -->
+      <div class="flex items-center gap-2 flex-wrap no-print">
+        <button id="themeToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Modo oscuro</span>
+        </button>
+
+        <button id="resetDataBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800 transition" title="Restaurar datos originales de Diciembre 2026">
+          Restaurar Dic 2026
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Executive Scope & Audience Banner -->
+    <section class="rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white p-5 sm:p-6 shadow-card relative overflow-hidden print-break">
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div class="space-y-1.5 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 text-blue-200 text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Fase actual: Identificación de cambios y audiencias
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">
+            People Experience 360: SAP SuccessFactors
+          </h2>
+          <p class="text-sm text-slate-300">
+            Resumen directivo de alcance, preparación de materiales TAM, cierre de definiciones EC/ECP (15 de enero) y mitigación de compresión de cronograma.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-4 bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-5 py-3.5 shrink-0">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-blue-200 font-semibold">Audiencia Total</p>
+            <p class="text-3xl font-extrabold text-white">15,000</p>
+            <p class="text-xs text-slate-300">colaboradores impactados</p>
+          </div>
+          <div class="h-11 w-px bg-white/20"></div>
+          <div class="text-xs space-y-1">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>Go-Live: <strong>Abr 2027</strong></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span>Alerta: <strong>-2 sem capacitación</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary KPIs Grid -->
+    <section aria-label="Indicadores clave" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 print-break">
+      <!-- KPI 1: 85 Procesos -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Procesos impactados</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">Alcance</span>
+          </div>
+          <p class="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">85</p>
+          <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">
+            <strong>35 TAM</strong> cerrados + <strong>50 estimados/pendientes</strong> en EC, ECP y SR &amp; ONB.
+          </p>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-amber-700 dark:text-amber-300 font-medium flex items-center gap-1.5">
+          <span>⚠️</span>
+          <span>EC y ECP en definición hasta el 15 de enero</span>
+        </div>
+      </div>
+
+      <!-- KPI 2: 5 Módulos -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Módulos SAP SSFF</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Core</span>
+          </div>
+          <p class="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">5</p>
+          <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">
+            TAM, EC, ECP, Smart Recruitment y Onboarding.
+          </p>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-1">
+          <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-medium">TAM</span>
+          <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-medium">EC</span>
+          <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-medium">ECP</span>
+          <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-medium">SR</span>
+          <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-medium">ONB</span>
+        </div>
+      </div>
+
+      <!-- KPI 3: 29 Audiencias -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Grupos de audiencia</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Identificados</span>
+          </div>
+          <p class="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">29</p>
+          <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">
+            Segmentación de roles y perfiles para comunicación y capacitación dirigida.
+          </p>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">
+          Base lista para priorización por impacto
+        </div>
+      </div>
+
+      <!-- KPI 4: 4 Campañas Satelitales -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Campañas satelitales</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300">Indirectas</span>
+          </div>
+          <p class="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">4</p>
+          <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">
+            Iniciativas complementarias indirectas a SAP SuccessFactors.
+          </p>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
+          Coordinación con repositorio 360°
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Filters Bar -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-soft flex flex-wrap items-center justify-between gap-3 no-print">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">Filtrar módulos:</span>
+        <button data-module-filter="ALL" class="module-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition">Todos</button>
+        <button data-module-filter="TAM" class="module-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">01 TAM</button>
+        <button data-module-filter="EC" class="module-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">02 EC</button>
+        <button data-module-filter="ECP" class="module-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">03 ECP</button>
+        <button data-module-filter="SR_ONB" class="module-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">04 SR &amp; ONB</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="statusFilterSelect" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Estado:</label>
+        <select id="statusFilterSelect" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="ALL">Todos los estados</option>
+          <option value="Avanzado">Avanzado / En preparación de materiales</option>
+          <option value="En definición">En definición</option>
+          <option value="En construcción">En construcción</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Avances por Módulo -->
+    <section class="space-y-4 print-break">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Avances por Módulo SAP SuccessFactors</h3>
+        <span class="text-xs text-slate-500 dark:text-slate-400">Haz clic en una tarjeta para editar notas</span>
+      </div>
+      <div id="modulesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- Cronograma Visual Interactivo (Dic 2026 – Abr 2027) -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-soft print-break">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Cronograma Ejecutivo (Dic 2026 – Abr 2027)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Fases clave, hito de cierre EC/ECP (15 Ene) y resaltado de compresión de <strong>2 semanas</strong> en capacitación.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 text-xs flex-wrap">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span> En curso / Avanzado</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-blue-600"></span> Planificado</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 ring-2 ring-amber-300"></span> Compresión (-2 sem)</span>
+        </div>
+      </div>
+
+      <!-- Month headers -->
+      <div class="overflow-x-auto">
+        <div class="min-w-[680px] space-y-3">
+          <div class="grid grid-cols-12 text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 pb-2">
+            <div class="col-span-4">Fase / Hito</div>
+            <div class="col-span-8 grid grid-cols-5 text-center">
+              <span>Dic 2026</span>
+              <span>Ene 2027</span>
+              <span>Feb 2027</span>
+              <span>Mar 2027</span>
+              <span>Abr 2027</span>
+            </div>
+          </div>
+          <div id="ganttRows" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Siguientes Pasos (Checklist Interactivo) & Riesgos -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 print-break">
+      <!-- Roadmap Checklist -->
+      <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-soft">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Siguientes Pasos</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Marca hitos completados o agrega notas ejecutivas (guardado automático).</p>
+          </div>
+          <span id="stepsProgressBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+            0 / 6
+          </span>
+        </div>
+        <div id="stepsList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Risks & Mitigations -->
+      <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-soft">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Riesgos y Planes de Mitigación</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Puntos de atención para Dirección y Stakeholders.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300">
+            3 Riesgos activos
+          </span>
+        </div>
+        <div id="risksList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- Notes Modal / Drawer for Module Editing -->
+    <div id="noteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 no-print">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h4 id="noteModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Editar nota del módulo</h4>
+            <p id="noteModalSubtitle" class="text-xs text-slate-500 dark:text-slate-400"></p>
+          </div>
+          <button id="closeNoteModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+        </div>
+        <div>
+          <label for="noteTextarea" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+            Notas / Comentarios de seguimiento
+          </label>
+          <textarea id="noteTextarea" rows="4" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Escribe acuerdos, bloqueos o recordatorios..."></textarea>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button id="cancelNoteBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
+          <button id="saveNoteBtn" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white">Guardar nota</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 dark:border-slate-800/80 mt-6">
+    <span>People Experience 360 · SAP SuccessFactors · Corte Diciembre 2026</span>
+    <span>Las notas y casillas se guardan solo en el navegador de cada persona</span>
+  </footer>
+
+  <script>
+    /**
+     * Default Executive Dataset — December 2026
+     */
+    const STORAGE_KEY = 'px360_sap_ssff_dashboard_dec2026_v1';
+    const THEME_KEY = 'px360_theme_v1';
+
+    const DEFAULT_DATA = {
+      project: 'People Experience 360 — SAP SuccessFactors',
+      cutoff: 'Diciembre 2026',
+      kpis: {
+        processesTotal: 85,
+        processesTAM: 35,
+        processesEstimatedPending: 50,
+        modulesCount: 5,
+        audiencesCount: 29,
+        satelliteCampaigns: 4,
+        totalAudience: 15000,
+      },
+      modules: [
+        {
+          id: 'TAM',
+          code: '01',
+          name: 'TAM (Talent Acquisition Management)',
+          status: 'Avanzado',
+          statusLabel: 'Avanzado / En preparación de materiales',
+          progress: 75,
+          processesLabel: '35 procesos detallados',
+          results: [
+            'Tres semanas de sesiones con equipo TAM',
+            'Desglose a detalle de cada proceso TAM (35)',
+            'Identificación de audiencias detectadas',
+            'Grabación de pruebas por proceso',
+          ],
+          actions: [
+            'Borradores de materiales',
+          ],
+          note: 'Módulo de referencia para replicar dinámica de trabajo con EC y ECP.',
+        },
+        {
+          id: 'EC',
+          code: '02',
+          name: 'EC (Employee Central)',
+          status: 'En definición',
+          statusLabel: 'En definición',
+          progress: 25,
+          processesLabel: 'Pendiente cierre final',
+          results: [
+            'Primera sesión con equipo EC',
+            'Procesos del módulo aún no definidos en versión final',
+          ],
+          actions: [
+            '15 de enero el equipo termina definición y aprobación del 100% de los procesos',
+            'Retomar sesiones de trabajo como proceso TAM',
+          ],
+          note: 'Hito crítico: aprobación 100% procesos el 15 de enero.',
+        },
+        {
+          id: 'ECP',
+          code: '03',
+          name: 'ECP (Employee Central Payroll)',
+          status: 'En definición',
+          statusLabel: 'En definición',
+          progress: 25,
+          processesLabel: 'Pendiente cierre final',
+          results: [
+            'Primera sesión con equipo ECP',
+            'Procesos del módulo aún no definidos en versión final',
+          ],
+          actions: [
+            '15 de enero el equipo termina definición y aprobación del 100% de los procesos',
+            'Retomar sesiones de trabajo como proceso TAM',
+          ],
+          note: 'Coordinar dependencias de nómina y audiencias sensibles.',
+        },
+        {
+          id: 'SR_ONB',
+          code: '04',
+          name: 'SR & ONB (Smart Recruitment & Onboarding)',
+          status: 'En construcción',
+          statusLabel: 'En construcción',
+          progress: 50,
+          processesLabel: 'Construcción e iteraciones',
+          results: [
+            'Etapa de construcción e iteraciones activa',
+          ],
+          actions: [
+            'Inicio de sesiones de trabajo a finales de enero - inicio de febrero',
+          ],
+          note: 'Alinear ventanas de prueba con campaña de comunicación de febrero.',
+        },
+      ],
+      nextSteps: [
+        { id: 1, title: 'Diseño/borrador de material de capacitación y comunicación TAM', window: 'Dic 2026 – Ene 2027', done: false, note: '' },
+        { id: 2, title: 'Desarrollo sitio repositorio de comunicación y capacitación (dentro de People Experience 360)', window: 'Ene – Feb 2027', done: false, note: '' },
+        { id: 3, title: 'Enero: sesiones de trabajo con EC y ECP (hito 15 de enero: cierre definición/aprobación)', window: 'Ene 2027', done: false, note: '' },
+        { id: 4, title: 'Febrero: inicia campaña de comunicación', window: 'Feb 2027', done: false, note: '' },
+        { id: 5, title: 'Marzo: inicia campaña de capacitación', window: 'Mar 2027', done: false, note: '' },
+        { id: 6, title: 'Abril: Go-Live', window: 'Abr 2027', done: false, note: '' },
+      ],
+      risks: [
+        {
+          id: 'R1',
+          severity: 'Alto / Crítico',
+          badgeClass: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border-rose-200 dark:border-rose-800',
+          title: 'Disminución de dos semanas en el plan de trabajo, afecta el tiempo agendado para capacitación',
+          mitigation: 'Priorización por audiencia e impacto, cápsulas de microlearning asincrónico y publicación anticipada del repositorio People Experience 360.',
+        },
+        {
+          id: 'R2',
+          severity: 'Medio / Alto',
+          badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+          title: 'KPIs de proyecto no definidos y presentados a Dirección',
+          mitigation: 'Definir y validar tablero ejecutivo con métricas de adopción, asistencia a sesiones, cobertura de 15,000 colaboradores y reducción de tickets.',
+        },
+        {
+          id: 'R3',
+          severity: 'Alcance / Operativo',
+          badgeClass: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+          title: 'Audiencia de 15,000 colaboradores',
+          mitigation: 'Segmentación operativa en 29 grupos de audiencia + 4 campañas satelitales con voceros locales y embajadores por módulo.',
+        },
+      ],
+      gantt: [
+        { label: 'Identificación y sesiones (TAM listo / EC-ECP inicio)', startCol: 1, spanCols: 4, color: 'bg-emerald-500', tag: 'En curso' },
+        { label: 'Definición EC/ECP (Hito 15 Ene)', startCol: 4, spanCols: 4, color: 'bg-indigo-600', tag: 'Hito 15 Ene' },
+        { label: 'Materiales TAM & Repositorio 360°', startCol: 3, spanCols: 8, color: 'bg-blue-600', tag: 'Construcción' },
+        { label: 'Campaña Comunicación (Feb)', startCol: 9, spanCols: 5, color: 'bg-sky-500', tag: 'Feb 2027' },
+        { label: 'Campaña Capacitación (Mar · -2 sem)', startCol: 13, spanCols: 5, color: 'bg-amber-500 ring-2 ring-amber-300', tag: 'Compresión -2 sem', alert: true },
+        { label: 'Go-Live (Abr)', startCol: 18, spanCols: 3, color: 'bg-emerald-600', tag: 'Go-Live' },
+      ],
+    };
+
+    let state = loadState();
+    let activeModuleFilter = 'ALL';
+    let activeStatusFilter = 'ALL';
+    let editingModuleId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(DEFAULT_DATA), ...parsed };
+      } catch (err) {
+        console.error('Error loading state:', err);
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Error saving state:', err);
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 text-white dark:bg-white dark:text-slate-900',
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-600 text-white',
+      };
+      el.className = `px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    /* Theme handling */
+    function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+      saved = saved || document.documentElement.dataset.theme;
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      applyTheme(isDark);
+    }
+
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isDark ? 'Modo claro' : 'Modo oscuro';
+    }
+
+    /* Rendering */
+    function getStatusBadge(status) {
+      if (status === 'Avanzado') {
+        return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+      }
+      if (status === 'En construcción') {
+        return 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border-blue-200 dark:border-blue-800';
+      }
+      return 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+    }
+
+    function renderModules() {
+      const grid = document.getElementById('modulesGrid');
+      const filtered = state.modules.filter((m) => {
+        const matchMod = activeModuleFilter === 'ALL' || m.id === activeModuleFilter;
+        const matchStatus = activeStatusFilter === 'ALL' || m.status === activeStatusFilter;
+        return matchMod && matchStatus;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+            No hay módulos que coincidan con el filtro seleccionado.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((m) => `
+        <article class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-soft flex flex-col justify-between gap-4 hover:border-blue-300 dark:hover:border-blue-700 transition">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Módulo ${m.code}</span>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white leading-snug">${m.name}</h4>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${getStatusBadge(m.status)}">
+                ${m.statusLabel}
+              </span>
+            </div>
+
+            <!-- Progress bar -->
+            <div>
+              <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                <span>${m.processesLabel}</span>
+                <span class="font-semibold text-slate-700 dark:text-slate-200">${m.progress}%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 transition-all duration-500" style="width: ${m.progress}%"></div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 text-xs">
+              <p class="font-semibold text-slate-700 dark:text-slate-200">Resultados / Estatus:</p>
+              <ul class="list-disc list-inside text-slate-600 dark:text-slate-300 space-y-0.5">
+                ${m.results.map((r) => `<li>${r}</li>`).join('')}
+              </ul>
+            </div>
+
+            <div class="space-y-1.5 text-xs">
+              <p class="font-semibold text-slate-700 dark:text-slate-200">Acciones:</p>
+              <ul class="list-disc list-inside text-slate-600 dark:text-slate-300 space-y-0.5">
+                ${m.actions.map((a) => `<li>${a}</li>`).join('')}
+              </ul>
+            </div>
+
+            ${m.note ? `
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 px-3 py-2 text-[11px] text-slate-600 dark:text-slate-300">
+                <strong class="text-slate-800 dark:text-slate-100">Nota:</strong> ${m.note}
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between no-print">
+            <span class="text-[11px] text-slate-400">ID: ${m.id}</span>
+            <button type="button" data-edit-module="${m.id}" class="text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400">
+              Editar nota
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('[data-edit-module]').forEach((btn) => {
+        btn.addEventListener('click', () => openNoteModal(btn.dataset.editModule));
+      });
+    }
+
+    function renderGantt() {
+      const container = document.getElementById('ganttRows');
+      // 20 micro-columns across the 8-col timeline area (4 per month for Dic-Abr)
+      container.innerHTML = state.gantt.map((item) => {
+        const leftPct = ((item.startCol - 1) / 20) * 100;
+        const widthPct = (item.spanCols / 20) * 100;
+        const details = `${item.label} (${item.tag})`;
+        return `
+          <div class="grid grid-cols-12 items-center gap-3">
+            <div class="col-span-4 text-xs font-medium text-slate-700 dark:text-slate-200 pr-2 ${item.alert ? 'text-amber-700 dark:text-amber-300 font-semibold' : ''}">
+              ${item.label}
+            </div>
+            <div class="col-span-8 relative h-8 rounded-lg bg-slate-100 dark:bg-slate-800/80 overflow-hidden">
+              <div
+                class="absolute top-1 bottom-1 rounded-md ${item.color} shadow-xs cursor-pointer transition-opacity hover:opacity-90"
+                style="left: ${leftPct}%; width: ${Math.max(widthPct, 6)}%;"
+                title="${escapeHtml(details)}"
+                aria-label="${escapeHtml(details)}"
+                role="img"
+              ></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSteps() {
+      const list = document.getElementById('stepsList');
+      const doneCount = state.nextSteps.filter((s) => s.done).length;
+      document.getElementById('stepsProgressBadge').textContent = `${doneCount} / ${state.nextSteps.length}`;
+
+      list.innerHTML = state.nextSteps.map((step) => `
+        <div class="rounded-xl border ${step.done ? 'border-emerald-200 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/30' : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40'} p-3.5 transition">
+          <div class="flex items-start gap-3">
+            <input
+              type="checkbox"
+              data-step-id="${step.id}"
+              ${step.done ? 'checked' : ''}
+              class="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer no-print"
+            />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <p class="text-xs sm:text-sm font-semibold ${step.done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">
+                  ${step.id}. ${step.title}
+                </p>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                  ${step.window}
+                </span>
+              </div>
+              <input
+                type="text"
+                data-step-note="${step.id}"
+                value="${escapeHtml(step.note || '')}"
+                placeholder="Agregar nota o responsable..."
+                class="mt-2 w-full rounded-lg border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-step-id]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const id = Number(cb.dataset.stepId);
+          const target = state.nextSteps.find((s) => s.id === id);
+          if (target) {
+            target.done = cb.checked;
+            saveState();
+            renderSteps();
+            showToast('Estado de siguiente paso actualizado', 'success');
+          }
+        });
+      });
+
+      list.querySelectorAll('[data-step-note]').forEach((input) => {
+        input.addEventListener('change', () => {
+          const id = Number(input.dataset.stepNote);
+          const target = state.nextSteps.find((s) => s.id === id);
+          if (target) {
+            target.note = input.value;
+            saveState();
+            showToast('Nota guardada en este navegador', 'info');
+          }
+        });
+      });
+    }
+
+    function renderRisks() {
+      const container = document.getElementById('risksList');
+      container.innerHTML = state.risks.map((r) => `
+        <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 p-4 space-y-2 bg-slate-50/50 dark:bg-slate-800/30">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${r.id}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${r.badgeClass}">
+              ${r.severity}
+            </span>
+          </div>
+          <p class="text-sm font-semibold text-slate-900 dark:text-white">${r.title}</p>
+          <div class="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 rounded-lg p-2.5 border border-slate-200/70 dark:border-slate-800">
+            <span class="font-semibold text-emerald-700 dark:text-emerald-400">Mitigación sugerida:</span> ${r.mitigation}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* Note Modal */
+    function openNoteModal(moduleId) {
+      const mod = state.modules.find((m) => m.id === moduleId);
+      if (!mod) return;
+      editingModuleId = moduleId;
+      document.getElementById('noteModalTitle').textContent = `Nota — ${mod.name}`;
+      document.getElementById('noteModalSubtitle').textContent = `Estado actual: ${mod.statusLabel}`;
+      document.getElementById('noteTextarea').value = mod.note || '';
+      const modal = document.getElementById('noteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeNoteModal() {
+      editingModuleId = null;
+      const modal = document.getElementById('noteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* Event Listeners */
+    function bindEvents() {
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const isDark = !document.documentElement.classList.contains('dark');
+        applyTheme(isDark);
+        try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+
+      document.getElementById('resetDataBtn').addEventListener('click', () => {
+        state = structuredClone(DEFAULT_DATA);
+        saveState();
+        renderAll();
+        showToast('Datos restaurados al corte de Diciembre 2026', 'warning');
+      });
+
+      document.querySelectorAll('.module-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeModuleFilter = btn.dataset.moduleFilter;
+          document.querySelectorAll('.module-filter-btn').forEach((b) => {
+            const active = b.dataset.moduleFilter === activeModuleFilter;
+            b.className = active
+              ? 'module-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition'
+              : 'module-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+          });
+          renderModules();
+        });
+      });
+
+      document.getElementById('statusFilterSelect').addEventListener('change', (e) => {
+        activeStatusFilter = e.target.value;
+        renderModules();
+      });
+
+      document.getElementById('closeNoteModalBtn').addEventListener('click', closeNoteModal);
+      document.getElementById('cancelNoteBtn').addEventListener('click', closeNoteModal);
+      document.getElementById('saveNoteBtn').addEventListener('click', () => {
+        if (!editingModuleId) return;
+        const mod = state.modules.find((m) => m.id === editingModuleId);
+        if (mod) {
+          mod.note = document.getElementById('noteTextarea').value.trim();
+          saveState();
+          renderModules();
+          showToast(`Nota guardada en ${mod.id}`, 'success');
+        }
+        closeNoteModal();
+      });
+    }
+
+    function renderAll() {
+      renderModules();
+      renderGantt();
+      renderSteps();
+      renderRisks();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      bindEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
